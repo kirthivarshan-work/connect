@@ -1,0 +1,14 @@
+.env
+userid-passowrd-connect.txt
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+db.sqlite3-*
+db.sqlite3.*.backup
+*.sqlite3
+data.json
+sqlite-export-*.json
+media/
+staticfiles/

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Saved posts · Connect{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Your private collection</p>
+    <h1>Saved posts</h1>
+    <p class="muted">Only you can see posts you save.</p>
+</section>
+<section class="feed-column">
+    {% for post in posts %}
+        {% include 'posts/post_card.html' %}
+    {% empty %}
+        <div class="surface-card empty-state">
+            <i class="bi bi-bookmark fs-3"></i>
+            <h2 class="h5 mt-2">Nothing saved yet</h2>
+            <p>Save a post from your feed and it will appear here.</p>
+            <a class="button button-primary" href="{% url 'feed' %}">Explore your feed</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

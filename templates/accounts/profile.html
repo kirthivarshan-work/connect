@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ request.user.username }} · Connect{% endblock %}
+{% block content %}
+<section class="surface-card">
+    <div class="profile-header">
+        {% if request.user.profile_picture %}
+            <img src="{{ request.user.profile_picture.url }}" class="profile-photo" alt="{{ request.user.username }}" data-image-fallback="profile-photo-fallback" data-fallback-text="{{ request.user.username|first|upper }}">
+        {% else %}
+            <div class="profile-photo-fallback">{{ request.user.username|first|upper }}</div>
+        {% endif %}
+        <div>
+            <p class="eyebrow">Your profile</p>
+            <h1>{{ request.user.get_full_name|default:request.user.username }}</h1>
+            <p class="muted">@{{ request.user.username }}</p>
+            <p>{{ request.user.bio|default:"Add a short bio in settings." }}</p>
+            {% if request.user.region or request.user.country %}
+            <p class="profile-location muted"><i class="bi bi-geo-alt"></i> {{ request.user.region }}{% if request.user.region and request.user.country %}, {% endif %}{{ request.user.country }}</p>
+            {% endif %}
+            <div class="d-flex gap-4">
+                <span><strong>{{ posts_count }}</strong> posts</span>
+                <a href="{% url 'followers_list' request.user.username %}"><strong>{{ followers_count }}</strong> followers</a>
+                <a href="{% url 'following_list' request.user.username %}"><strong>{{ following_count }}</strong> following</a>
+            </div>
+            <a class="button button-secondary mt-3" href="{% url 'account_settings' %}">Edit profile & settings</a>
+        </div>
+    </div>
+</section>
+
+<div class="d-flex align-items-center justify-content-between mt-4 mb-3">
+    <h2 class="h4 mb-0">Your posts</h2>
+    <a class="button button-primary button-small" href="{% url 'create_post' %}">New post</a>
+</div>
+<div class="profile-grid">
+    {% for post in posts %}
+    <a href="{% url 'post_detail' post.pk %}" aria-label="Open post">
+        {% if post.image %}
+            <img src="{{ post.image.url }}" alt="Post image" data-media-fallback>
+        {% elif post.video %}
+            <video src="{{ post.video.url }}" muted preload="metadata"></video>
+        {% else %}
+            <span class="empty-state">{{ post.caption|truncatechars:60 }}</span>
+        {% endif %}
+    </a>
+    {% empty %}
+    <div class="empty-state">Your posts will show up here.</div>
+    {% endfor %}
+</div>
+
+<section class="profile-collections">
+    <h2 class="h4 mt-4 mb-3"><i class="bi bi-repeat me-2"></i>Reposts</h2>
+    {% for repost in reposts %}
+        {% with post=repost.post reposted_by=repost.user %}
+            {% include 'posts/post_card.html' %}
+        {% endwith %}
+    {% empty %}
+        <p class="muted">Your reposts will appear here.</p>
+    {% endfor %}
+
+    <h2 class="h4 mt-4 mb-3"><i class="bi bi-bookmark me-2"></i>Saved posts</h2>
+    <p class="muted">Only you can see these.</p>
+    {% for post in saved_posts %}
+        {% include 'posts/post_card.html' %}
+    {% empty %}
+        <p class="muted">Your saved posts will appear here.</p>
+    {% endfor %}
+</section>
+{% endblock %}

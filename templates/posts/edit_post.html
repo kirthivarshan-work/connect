@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Your post</p>
+    <h1>Edit post</h1>
+</section>
+<form class="surface-card form-card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="button button-primary" type="submit">Save changes</button>
+    <a class="button button-secondary" href="{% url 'post_detail' post.pk %}">Cancel</a>
+</form>
+{% endblock %}

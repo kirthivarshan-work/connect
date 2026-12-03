@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="feed-layout">
+    <section class="feed-column">
+        <div class="page-heading">
+            <p class="eyebrow">Your community</p>
+            <h1>Campus feed</h1>
+        </div>
+        <div class="surface-card story-strip" aria-label="Recent stories">
+            <a class="story-item story-add" href="{% url 'create_story' %}" aria-label="Add your story">
+                <span class="story-ring"><span class="avatar-fallback"><i class="bi bi-plus"></i></span></span>
+                <span>Your story</span>
+            </a>
+            {% for story in stories %}
+            <a class="story-item" href="{% url 'story_detail' story.pk %}">
+                <span class="story-ring">
+                    {% if story.user.profile_picture %}
+                        <img src="{{ story.user.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ story.user.username|first|upper }}">
+                    {% else %}
+                        <span class="avatar-fallback">{{ story.user.username|first|upper }}</span>
+                    {% endif %}
+                </span>
+                <span>{{ story.user.username }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% for item in feed_items %}
+            {% with post=item.post reposted_by=item.reposted_by %}
+                {% include "posts/post_card.html" %}
+            {% endwith %}
+        {% empty %}
+            <div class="surface-card empty-state">
+                <h2>Your feed starts here</h2>
+                <p>Follow people or share a post to fill your campus feed.</p>
+                <a class="button button-primary" href="{% url 'search_users' %}">Find people</a>
+            </div>
+        {% endfor %}
+    </section>
+    <aside class="sidebar">
+        <div class="surface-card sidebar-card">
+            <a class="user-link" href="{% url 'profile' %}">
+                {% if request.user.profile_picture %}
+                    <img src="{{ request.user.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ request.user.username|first|upper }}">
+                {% else %}
+                    <span class="avatar-fallback">{{ request.user.username|first|upper }}</span>
+                {% endif %}
+                <strong>{{ request.user.username }}</strong>
+            </a>
+            <p class="muted mt-3 mb-0">Share moments and keep up with your campus community.</p>
+        </div>
+        <div class="surface-card sidebar-card">
+            <h2>Quick links</h2>
+            <p><a href="{% url 'create_post' %}"><i class="bi bi-plus-square me-2"></i>Create a post</a></p>
+            <p><a href="{% url 'create_story' %}"><i class="bi bi-circle me-2"></i>Add a story</a></p>
+            <p class="mb-0"><a href="{% url 'account_settings' %}"><i class="bi bi-gear me-2"></i>Account settings</a></p>
+        </div>
+    </aside>
+</div>
+{% endblock %}

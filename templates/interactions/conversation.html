@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chat with {{ other_user.username }} · Connect{% endblock %}
+{% block content %}
+<section class="surface-card chat-window" data-chat
+    data-socket-url="{% if request.is_secure %}wss{% else %}ws{% endif %}://{{ request.get_host }}/ws/messages/{{ conversation.pk }}/"
+    data-send-url="{% url 'send_message' conversation.pk %}">
+    <header class="d-flex align-items-center gap-3 pb-3 border-bottom">
+        <a href="{% url 'user_profile' other_user.username %}" class="user-link">
+            {% if other_user.profile_picture %}
+                <img src="{{ other_user.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ other_user.username|first|upper }}">
+            {% else %}
+                <span class="avatar-fallback">{{ other_user.username|first|upper }}</span>
+            {% endif %}
+            <strong>{{ other_user.get_full_name|default:other_user.username }}</strong>
+        </a>
+    </header>
+    <div class="chat-messages" id="chat-messages" aria-live="polite">
+        {% for message in messages %}
+        <div class="chat-bubble {% if message.sender == request.user %}mine{% endif %}" data-message-id="{{ message.pk }}">
+            {{ message.content }}
+            <time>{{ message.created_at|date:"M j, H:i" }}</time>
+        </div>
+        {% empty %}
+        <p class="muted text-center" id="chat-empty">Say hello to start the conversation.</p>
+        {% endfor %}
+    </div>
+    <p id="chat-error" class="alert-inline" hidden></p>
+    <form class="chat-form" id="chat-form">
+        {% csrf_token %}
+        <input type="text" name="content" maxlength="2000" placeholder="Write a message..." autocomplete="off" required>
+        <button class="button button-primary" type="submit" aria-label="Send message"><i class="bi bi-send"></i></button>
+    </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/chat.js' %}?v=2" defer></script>
+{% endblock %}

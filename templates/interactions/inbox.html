@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages · Connect{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Keep the conversation going</p>
+    <h1>Messages</h1>
+</section>
+<section class="surface-card">
+    {% for conversation in conversations %}
+        {% if conversation.participant_one == request.user %}
+            {% with other_user=conversation.participant_two %}
+                {% include "interactions/_conversation_row.html" %}
+            {% endwith %}
+        {% else %}
+            {% with other_user=conversation.participant_one %}
+                {% include "interactions/_conversation_row.html" %}
+            {% endwith %}
+        {% endif %}
+    {% empty %}
+        <div class="empty-state">
+            <i class="bi bi-chat-dots fs-2"></i>
+            <h2 class="h5 mt-2">No messages yet</h2>
+            <p>Visit a profile and tap Message to start a conversation.</p>
+            <a class="button button-primary" href="{% url 'search_users' %}">Find people</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

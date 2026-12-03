@@ -1,0 +1,16 @@
+<a class="conversation-row" href="{% url 'conversation' conversation.pk %}">
+    {% if other_user.profile_picture %}
+        <img src="{{ other_user.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ other_user.username|first|upper }}">
+    {% else %}
+        <span class="avatar-fallback">{{ other_user.username|first|upper }}</span>
+    {% endif %}
+    <div class="flex-grow-1">
+        <strong>{{ other_user.get_full_name|default:other_user.username }}</strong>
+        <div class="muted">
+            {% with last_message=conversation.messages.last %}
+                {% if last_message %}{{ last_message.content|truncatechars:80 }}{% else %}Say hello{% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    <i class="bi bi-chevron-right muted"></i>
+</a>

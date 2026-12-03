@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications · Connect{% endblock %}
+{% block content %}
+<section class="page-heading d-flex align-items-end justify-content-between">
+    <div>
+        <p class="eyebrow">Stay in the loop</p>
+        <h1>Notifications</h1>
+    </div>
+    {% if unread_count %}
+    <form method="post" action="{% url 'mark_notifications_read' %}">
+        {% csrf_token %}
+        <button class="button button-secondary button-small" type="submit">Mark all read</button>
+    </form>
+    {% endif %}
+</section>
+<section class="surface-card">
+    {% for notification in notifications %}
+    <div class="notification-row {% if not notification.read_at %}unread{% endif %}">
+        <a class="user-link flex-grow-1"
+           href="{% if notification.post %}{% url 'post_detail' notification.post.pk %}{% elif notification.actor %}{% url 'user_profile' notification.actor.username %}{% else %}{% url 'notifications' %}{% endif %}">
+            {% if notification.actor.profile_picture %}
+                <img src="{{ notification.actor.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ notification.actor.username|first|upper }}">
+            {% elif notification.actor %}
+                <span class="avatar-fallback">{{ notification.actor.username|first|upper }}</span>
+            {% else %}
+                <span class="avatar-fallback"><i class="bi bi-bell"></i></span>
+            {% endif %}
+            <span>
+                <strong>{% if notification.actor %}{{ notification.actor.username }}{% else %}Connect{% endif %}</strong>
+                {{ notification.get_kind_display }}
+                <span class="muted d-block">{{ notification.created_at|timesince }} ago</span>
+            </span>
+        </a>
+        {% if notification.kind == 'follow_request' and notification.actor %}
+        <form method="post" action="{% url 'accept_follow_request' notification.actor.username %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-primary button-small">Approve</button>
+        </form>
+        {% endif %}
+    </div>
+    {% empty %}
+        <div class="empty-state">
+            <i class="bi bi-bell fs-2"></i>
+            <h2 class="h5 mt-2">You're all caught up</h2>
+            <p>Likes, follows, and new messages will appear here.</p>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

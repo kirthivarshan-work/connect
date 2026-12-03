@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Log in · Connect{% endblock %}
+{% block content %}
+<section class="surface-card auth-card">
+    <div class="page-heading">
+        <p class="eyebrow">Good to have you back</p>
+        <h1>Log in</h1>
+        <p class="muted mt-2">Catch up with your campus community.</p>
+    </div>
+    <form class="auth-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button button-primary w-100" type="submit">Log in</button>
+    </form>
+    <div class="auth-links">
+        <a href="{% url 'password_reset' %}">Forgot password?</a>
+        <span>New to Connect? <a href="{% url 'register' %}"><strong>Create an account</strong></a></span>
+    </div>
+</section>
+{% endblock %}

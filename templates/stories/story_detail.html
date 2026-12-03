@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="surface-card story-viewer">
+    <header class="story-viewer-header">
+        <a class="user-link" href="{% url 'user_profile' story.user.username %}">
+            {% if story.user.profile_picture %}
+                <img src="{{ story.user.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ story.user.username|first|upper }}">
+            {% else %}
+                <span class="avatar-fallback">{{ story.user.username|first|upper }}</span>
+            {% endif %}
+            <strong>{{ story.user.username }}</strong>
+        </a>
+        <time>{{ story.created_at|timesince }} ago</time>
+    </header>
+    {% if story.image %}
+        <img src="{{ story.image.url }}" class="story-media" alt="Story by {{ story.user.username }}" data-media-fallback>
+    {% elif story.video %}
+        <video src="{{ story.video.url }}" class="story-media" controls autoplay playsinline></video>
+    {% endif %}
+    {% if story.caption %}<p class="story-caption">{{ story.caption }}</p>{% endif %}
+    {% if story.user == request.user %}
+    <form method="post" action="{% url 'delete_story' story.pk %}" class="story-delete">
+        {% csrf_token %}
+        <button type="submit" class="button button-danger">Delete story</button>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

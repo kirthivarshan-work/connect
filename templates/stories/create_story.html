@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">A moment that disappears in 24 hours</p>
+    <h1>Create a story</h1>
+</section>
+<form class="surface-card form-card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="button button-primary" type="submit"><i class="bi bi-send"></i> Share story</button>
+</form>
+{% endblock %}

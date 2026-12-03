@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Following</h2>
+
+    {% for follow in following %}
+
+    <div class="card p-3 mb-2">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <a href="{% url 'user_profile' follow.following.username %}">
+                {{ follow.following.username }}
+            </a>
+
+            {% if request.user == profile_user %}
+            <form method="post" action="{% url 'unfollow_user' follow.following.username %}">
+                {% csrf_token %}
+                <button type="submit" class="button button-secondary button-small">Unfollow</button>
+            </form>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <p>Not following anyone.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

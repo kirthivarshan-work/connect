@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="page-heading">
+    <p class="eyebrow">Find your people</p>
+    <h1>Search Connect</h1>
+</section>
+<form class="surface-card d-flex gap-2" method="get">
+    <input type="search" name="q" value="{{ query }}" placeholder="Name, username, or email" aria-label="Search users">
+    <button class="button button-primary" type="submit">Search</button>
+</form>
+
+<section class="surface-card mt-4">
+    {% for user in users %}
+    <div class="search-result">
+            {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ user.username|first|upper }}">
+            {% else %}
+                <span class="avatar-fallback">{{ user.username|first|upper }}</span>
+            {% endif %}
+        <div class="flex-grow-1">
+            <a href="{% url 'user_profile' user.username %}"><strong>{{ user.get_full_name|default:user.username }}</strong></a>
+            <div class="muted">@{{ user.username }}</div>
+        </div>
+        <a class="button button-secondary button-small" href="{% url 'user_profile' user.username %}">View profile</a>
+    </div>
+    {% empty %}
+        {% if query %}
+            <p class="empty-state">No people matched “{{ query }}”.</p>
+        {% else %}
+            <p class="empty-state">Search by a name, username, or email address.</p>
+        {% endif %}
+    {% endfor %}
+</section>
+{% endblock %}

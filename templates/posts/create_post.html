@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Share something</p>
+    <h1>Create a post</h1>
+</section>
+
+<form class="surface-card form-card" method="POST" enctype="multipart/form-data">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit" class="button button-primary">
+        Post
+    </button>
+
+</form>
+{% endblock %}

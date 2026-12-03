@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings · Connect{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Profile, privacy and notifications</p>
+    <h1>Account settings</h1>
+</section>
+
+<section class="surface-card settings-links mb-4">
+    <a class="button button-secondary" href="{% url 'saved_posts' %}"><i class="bi bi-bookmark"></i> Saved posts</a>
+    <a class="button button-secondary" href="{% url 'password_change' %}"><i class="bi bi-shield-lock"></i> Change password</a>
+    <button type="button" class="button button-secondary" data-theme-toggle>
+        <i class="bi bi-circle-half"></i> Switch appearance
+    </button>
+</section>
+
+<form class="surface-card form-card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h2 class="h5">Profile and location</h2>
+    <p class="muted">Update your profile photo and details. Region and country are optional; older accounts can add them here. Email activity alerts are optional.</p>
+    {% if request.user.profile_picture %}
+    <img src="{{ request.user.profile_picture.url }}" class="settings-photo mb-3" alt="Current profile photo" data-image-fallback="profile-photo-fallback" data-fallback-text="{{ request.user.username|first|upper }}">
+    {% endif %}
+    {{ form.as_p }}
+    <button class="button button-primary" type="submit">Save settings</button>
+</form>
+
+<section class="surface-card mt-4">
+    <h2 class="h4">Follow requests</h2>
+    {% for follow in pending_requests %}
+    <div class="search-result">
+        <a class="user-link" href="{% url 'user_profile' follow.follower.username %}">
+            {% if follow.follower.profile_picture %}
+                <img src="{{ follow.follower.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ follow.follower.username|first|upper }}">
+            {% else %}
+                <span class="avatar-fallback">{{ follow.follower.username|first|upper }}</span>
+            {% endif %}
+            <strong>{{ follow.follower.username }}</strong>
+        </a>
+        <span class="muted">wants to follow you</span>
+        <form method="post" action="{% url 'accept_follow_request' follow.follower.username %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-primary button-small">Approve</button>
+        </form>
+    </div>
+    {% empty %}
+    <p class="muted mb-0">No pending requests.</p>
+    {% endfor %}
+</section>
+
+<section class="surface-card mt-4">
+    <h2 class="h4">Browser notifications</h2>
+    <p class="muted">Get an alert when someone follows you, likes your post, or sends a message.</p>
+    <button
+        type="button"
+        class="button button-secondary"
+        data-push-toggle
+        data-vapid-key="{{ vapid_public_key }}"
+        data-subscribe-url="{% url 'save_push_subscription' %}"
+        data-unsubscribe-url="{% url 'delete_push_subscription' %}">
+        Enable browser notifications
+    </button>
+    <p id="push-status" class="push-status" aria-live="polite"></p>
+</section>
+{% endblock %}

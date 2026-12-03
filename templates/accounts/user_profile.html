@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} · Connect{% endblock %}
+{% block content %}
+<section class="surface-card">
+    <div class="profile-header">
+        {% if profile_user.profile_picture %}
+            <img src="{{ profile_user.profile_picture.url }}" class="profile-photo" alt="{{ profile_user.username }}" data-image-fallback="profile-photo-fallback" data-fallback-text="{{ profile_user.username|first|upper }}">
+        {% else %}
+            <div class="profile-photo-fallback">{{ profile_user.username|first|upper }}</div>
+        {% endif %}
+        <div>
+            <p class="eyebrow">Connect profile</p>
+            <h1>{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+            <p class="muted">@{{ profile_user.username }}</p>
+            <p>{{ profile_user.bio }}</p>
+            {% if can_view_posts %}
+            {% if profile_user.region or profile_user.country %}
+            <p class="profile-location muted"><i class="bi bi-geo-alt"></i> {{ profile_user.region }}{% if profile_user.region and profile_user.country %}, {% endif %}{{ profile_user.country }}</p>
+            {% endif %}
+            {% endif %}
+            <div class="d-flex gap-4">
+                {% if can_view_posts %}<span><strong>{{ posts_count }}</strong> posts</span>{% endif %}
+                <a href="{% url 'followers_list' profile_user.username %}"><strong>{{ followers_count }}</strong> followers</a>
+                <a href="{% url 'following_list' profile_user.username %}"><strong>{{ following_count }}</strong> following</a>
+            </div>
+            {% if request.user != profile_user %}
+            <div class="d-flex gap-2 mt-3">
+                {% if is_following %}
+                    <form method="post" action="{% url 'unfollow_user' profile_user.username %}">
+                        {% csrf_token %}
+                        <button type="submit" class="button button-secondary">Unfollow</button>
+                    </form>
+                {% elif follow_pending %}
+                    <span class="button button-secondary">Request pending</span>
+                {% else %}
+                    <form method="post" action="{% url 'follow_user' profile_user.username %}">
+                        {% csrf_token %}
+                        <button type="submit" class="button button-primary">
+                            {% if profile_user.is_private %}Request to follow{% else %}Follow{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'start_conversation' profile_user.username %}" class="button button-secondary">Message</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% if not can_view_posts %}
+<div class="surface-card empty-state mt-4">
+    <i class="bi bi-lock fs-3"></i>
+    <h2 class="h5 mt-2">This account is private</h2>
+    <p>Request to follow to see {{ profile_user.username }}’s posts and stories.</p>
+</div>
+{% else %}
+<h2 class="h4 mt-4 mb-3">Posts</h2>
+<div class="profile-grid">
+    {% for post in posts %}
+    <a href="{% url 'post_detail' post.pk %}" aria-label="Open post">
+        {% if post.image %}
+            <img src="{{ post.image.url }}" alt="Post image" data-media-fallback>
+        {% elif post.video %}
+            <video src="{{ post.video.url }}" muted preload="metadata"></video>
+        {% else %}
+            <span class="empty-state">{{ post.caption|truncatechars:60 }}</span>
+        {% endif %}
+    </a>
+    {% empty %}
+    <div class="empty-state">No posts yet.</div>
+    {% endfor %}
+</div>
+<section class="profile-collections">
+    <h2 class="h4 mt-4 mb-3"><i class="bi bi-repeat me-2"></i>Reposts</h2>
+    {% for repost in reposts %}
+        {% with post=repost.post reposted_by=repost.user %}
+            {% include 'posts/post_card.html' %}
+        {% endwith %}
+    {% empty %}
+        <p class="muted">No reposts yet.</p>
+    {% endfor %}
+    {% if is_own_profile %}
+    <h2 class="h4 mt-4 mb-3"><i class="bi bi-bookmark me-2"></i>Saved posts</h2>
+    <p class="muted">Only you can see these.</p>
+    {% for post in saved_posts %}
+        {% include 'posts/post_card.html' %}
+    {% empty %}
+        <p class="muted">Your saved posts will appear here.</p>
+    {% endfor %}
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

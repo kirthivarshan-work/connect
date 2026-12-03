@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('connect-theme') || 'light';
+        } catch {
+            document.documentElement.dataset.theme = 'light';
+        }
+    </script>
+    <title>{% block title %}Connect{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/connect-mark.svg' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+</head>
+<body {% if request.user.is_authenticated %}data-notifications-socket="{% if request.is_secure %}wss{% else %}ws{% endif %}://{{ request.get_host }}/ws/notifications/"{% endif %}>
+<header class="site-header">
+    <div class="topbar">
+        <a class="brand" href="{% url 'feed' %}">
+            <img class="brand-mark" src="{% static 'images/connect-mark.svg' %}" alt="">
+            <span>connect</span>
+        </a>
+        {% if request.user.is_authenticated %}
+        <form class="nav-search" method="get" action="{% url 'search_users' %}">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Find people" aria-label="Find people">
+            <button type="submit" class="visually-hidden">Search</button>
+        </form>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a href="{% url 'feed' %}" aria-label="Home"><i class="bi bi-house"></i><span>Home</span></a>
+            <details class="create-menu">
+                <summary aria-label="Create a post or story"><i class="bi bi-plus-square"></i><span>Create</span></summary>
+                <div class="create-menu-panel">
+                    <a href="{% url 'create_post' %}"><i class="bi bi-image"></i> New post</a>
+                    <a href="{% url 'create_story' %}"><i class="bi bi-circle"></i> New story</a>
+                </div>
+            </details>
+            <a href="{% url 'inbox' %}" aria-label="Messages"><i class="bi bi-chat-dots"></i><span>Messages</span>
+                <b id="message-count" class="nav-count" {% if not unread_message_count %}hidden{% endif %}>{{ unread_message_count }}</b>
+            </a>
+            <a href="{% url 'notifications' %}" aria-label="Notifications"><i class="bi bi-bell"></i><span>Alerts</span>
+                <b id="notification-count" class="nav-count" {% if not unread_notification_count %}hidden{% endif %}>{{ unread_notification_count }}</b>
+            </a>
+            <a href="{% url 'profile' %}" aria-label="Profile"><i class="bi bi-person-circle"></i><span>Profile</span></a>
+            <a href="{% url 'account_settings' %}" aria-label="Settings"><i class="bi bi-gear"></i><span>Settings</span></a>
+        </nav>
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-button" aria-label="Log out">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Log out</span>
+            </button>
+        </form>
+        {% else %}
+        <nav class="guest-nav">
+            <a href="{% url 'login' %}">Log in</a>
+            <a href="{% url 'register' %}" class="button button-primary">Join Connect</a>
+        </nav>
+        {% endif %}
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme">
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            <span class="visually-hidden">Toggle light and dark theme</span>
+        </button>
+    </div>
+</header>
+
+<main class="page-shell">
+    {% if messages %}
+    <div class="flash-messages">
+        {% for message in messages %}<div class="notice notice-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <span>© {% now "Y" %} Connect</span>
+    <nav aria-label="Legal information">
+        <a href="{% url 'legal_page' 'terms' %}">Terms</a>
+        <a href="{% url 'legal_page' 'privacy' %}">Privacy</a>
+        <a href="{% url 'legal_page' 'copyright' %}">Copyright</a>
+    </nav>
+</footer>
+
+<div id="live-announcement" class="visually-hidden" aria-live="polite"></div>
+<script src="{% static 'js/site.js' %}?v=3" defer></script>
+{% if request.user.is_authenticated %}
+<script src="{% static 'js/push-notifications.js' %}?v=3" defer></script>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

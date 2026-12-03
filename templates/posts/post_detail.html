@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Post by {{ post.author.username }} · Connect{% endblock %}
+{% block content %}
+<section class="post-detail surface-card">
+    <header class="d-flex align-items-center gap-3 pb-3">
+        <a class="user-link" href="{% url 'user_profile' post.author.username %}">
+            {% if post.author.profile_picture %}
+                <img src="{{ post.author.profile_picture.url }}" class="avatar" alt="" data-image-fallback="avatar-fallback" data-fallback-text="{{ post.author.username|first|upper }}">
+            {% else %}
+                <span class="avatar-fallback">{{ post.author.username|first|upper }}</span>
+            {% endif %}
+            <strong>{{ post.author.username }}</strong>
+        </a>
+        <time class="post-meta ms-auto">{{ post.created_at|date:"M j, Y · H:i" }}</time>
+    </header>
+
+    {% if post.image %}
+        <img src="{{ post.image.url }}" class="post-media" alt="Post image" data-media-fallback>
+    {% elif post.video %}
+        <video src="{{ post.video.url }}" class="post-media" controls preload="metadata"></video>
+    {% endif %}
+
+    <div class="pt-3">
+        {% if post.caption %}<p class="post-caption">{{ post.caption }}</p>{% endif %}
+        <p id="likes-count-{{ post.id }}" class="post-meta">{{ post.likes.count }} Like{{ post.likes.count|pluralize }}</p>
+        <p class="post-meta">{{ post.reposts.count }} Repost{{ post.reposts.count|pluralize }}</p>
+        <div class="post-actions">
+            <div class="action-group">
+                <button class="icon-btn like-btn" data-post-id="{{ post.id }}" aria-label="Like post"><i class="bi bi-heart"></i></button>
+                <a class="icon-btn" href="#comments" aria-label="View comments"><i class="bi bi-chat"></i></a>
+                {% if request.user.is_authenticated %}
+                <button class="icon-btn save-post-btn" data-post-id="{{ post.id }}" data-action-url="{% url 'toggle_saved_post' post.pk %}" aria-pressed="{% if post.pk in saved_post_ids %}true{% else %}false{% endif %}">
+                    <i class="bi {% if post.pk in saved_post_ids %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}" aria-hidden="true"></i>
+                    <span>{% if post.pk in saved_post_ids %}Saved{% else %}Save{% endif %}</span>
+                </button>
+                {% if post.author != request.user %}
+                <button class="icon-btn repost-btn" data-post-id="{{ post.id }}" data-action-url="{% url 'toggle_repost' post.pk %}" aria-pressed="{% if post.pk in reposted_post_ids %}true{% else %}false{% endif %}">
+                    <i class="bi bi-repeat" aria-hidden="true"></i>
+                    <span>{% if post.pk in reposted_post_ids %}Reposted{% else %}Repost{% endif %}</span>
+                </button>
+                {% endif %}
+                {% endif %}
+            </div>
+            {% if post.author == request.user %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'edit_post' post.pk %}" class="button button-secondary button-small">Edit</a>
+                <form method="post" action="{% url 'delete_post' post.pk %}" onsubmit="return confirm('Delete this post?');">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-danger button-small">Delete</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <hr class="divider">
+        <section id="comments">
+            <h2 class="h5">Comments ({{ post.comments.count }})</h2>
+            <form method="post" action="{% url 'add_comment' post.id %}" class="mb-4">
+                {% csrf_token %}
+                {{ comment_form.content }}
+                <button type="submit" class="button button-primary mt-2">Comment</button>
+            </form>
+            {% for comment in post.comments.all %}
+                {% if not comment.parent %}
+                <div class="comment-list">
+                    <strong><a href="{% url 'user_profile' comment.user.username %}">{{ comment.user.username }}</a></strong>
+                    {{ comment.content }}
+                    {% if comment.user == request.user %}
+                    <a href="{% url 'delete_comment' comment.id %}" class="muted ms-2">Delete</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'reply_comment' comment.id %}" class="d-flex gap-2 mt-2">
+                        {% csrf_token %}
+                        <input type="text" name="content" placeholder="Write a reply..." required>
+                        <button type="submit" class="button button-secondary button-small">Reply</button>
+                    </form>
+                    <div class="comment-replies">
+                        {% for reply in comment.replies.all %}
+                        <p class="mb-2">
+                            <strong><a href="{% url 'user_profile' reply.user.username %}">{{ reply.user.username }}</a></strong>
+                            {{ reply.content }}
+                            {% if reply.user == request.user %}
+                            <a href="{% url 'delete_comment' reply.id %}" class="muted ms-2">Delete</a>
+                            {% endif %}
+                        </p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% empty %}
+                <p class="muted">No comments yet.</p>
+            {% endfor %}
+        </section>
+    </div>
+</section>
+{% endblock %}

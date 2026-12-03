@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} · Connect{% endblock %}
+{% block content %}
+<article class="surface-card legal-page">
+    <p class="eyebrow">Connect · Information</p>
+    <h1>{{ title }}</h1>
+    <p class="muted">Last updated {% now "F Y" %}. This starter policy should be reviewed and customized by the service operator for the laws and practices that apply to this deployment.</p>
+    {% for heading, body in sections %}
+    <section>
+        <h2>{{ heading }}</h2>
+        <p>{{ body }}</p>
+    </section>
+    {% endfor %}
+</article>
+{% endblock %}

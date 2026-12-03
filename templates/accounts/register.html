@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Join Connect{% endblock %}
+{% block content %}
+<section class="surface-card auth-card">
+    <div class="page-heading">
+        <p class="eyebrow">Your campus community</p>
+        <h1>Create an account</h1>
+        <p class="muted mt-2">Share moments and find your people.</p>
+    </div>
+    <form class="auth-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <p class="form-legal-note">Region and country are optional. You can edit or remove them later in Settings.</p>
+        <p class="form-legal-note">Read our <a href="{% url 'legal_page' 'terms' %}">Terms of Service</a> and <a href="{% url 'legal_page' 'privacy' %}">Privacy Policy</a> before registering.</p>
+        <button class="button button-primary w-100" type="submit">Create account</button>
+    </form>
+    <p class="auth-links justify-content-center">
+        <span>Already a member? <a href="{% url 'login' %}"><strong>Log in</strong></a></span>
+    </p>
+</section>
+{% endblock %}
