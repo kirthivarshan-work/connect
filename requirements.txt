@@ -4,7 +4,7 @@ djangorestframework==3.17.1
 channels[daphne]==4.2.2
 channels-redis==4.2.1
 dj-database-url==2.3.0
-psycopg[binary]==3.2.9
+psycopg[binary]==3.2.13
 pywebpush==2.3.0
 pillow==12.2.0
 sqlparse==0.5.5
