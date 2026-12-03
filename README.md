@@ -111,6 +111,7 @@ Set these variables in the hosting platform, not in source control:
 - `DJANGO_SECRET_KEY`: a unique, random secret.
 - `DJANGO_DEBUG`: `false` in production.
 - `DJANGO_ALLOWED_HOSTS`: comma-separated allowed hostnames.
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated HTTPS origins allowed to submit forms.
 - `DATABASE_URL`: optional PostgreSQL URL; omit for SQLite.
 - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, and `SITE_URL`.
 - `REDIS_URL` and VAPID values if using those optional services.
@@ -120,6 +121,25 @@ Before deploying, run Django’s deployment checklist:
 ```powershell
 python manage.py check --deploy
 ```
+
+For Render, set the **Build Command** to:
+
+```text
+pip install -r requirements.txt && python manage.py collectstatic --noinput
+```
+
+Set the **Start Command** to:
+
+```text
+daphne -b 0.0.0.0 -p $PORT config.asgi:application
+```
+
+For a service hosted at `https://connect-0vne.onrender.com`, set
+`DJANGO_ALLOWED_HOSTS=connect-0vne.onrender.com` and
+`DJANGO_CSRF_TRUSTED_ORIGINS=https://connect-0vne.onrender.com`. Set
+`DJANGO_DEBUG=false` and a private, unique `DJANGO_SECRET_KEY` as well. WhiteNoise
+serves collected CSS, JavaScript, and other static assets after the build command
+runs. Apply database migrations during deployment when the schema changes.
 
 Configure HTTPS, secure media storage, backups, and monitoring for the deployment environment.
 
